@@ -4,7 +4,6 @@ __pycache__/
 .pytest_cache/
 
 data/cache/
-data/macro.json
 logs/
 
 *.tmp

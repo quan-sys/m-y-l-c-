@@ -1,0 +1,19 @@
+{
+  "usd_vnd": null,
+  "usd_vnd_change_yoy": null,
+  "sbv_rate": null,
+  "cpi_yoy": null,
+  "credit_growth_ytd": null,
+  "fdi_6m": null,
+  "fed_rate": null,
+  "source": "vietstock/cafef best-effort with neutral fallback",
+  "fetched_at": "2026-05-27T03:53:10.602617",
+  "notes": [],
+  "macro_score": {
+    "A": 1,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "UNKNOWN": 0
+  }
+}
