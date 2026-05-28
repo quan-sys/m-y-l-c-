@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VN Stock Pipeline L0-L7 Report</title>
+<style>
+:root { --bg:#f6f8fb; --ink:#17202a; --muted:#637083; --line:#d9e0ea; --good:#138a5b; --warn:#b7791f; --bad:#bd3b3b; --blue:#2864a6; --panel:#ffffff; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--ink); }
+header { padding:24px 32px; background:#0f2438; color:white; }
+h1 { margin:0 0 6px; font-size:28px; letter-spacing:0; }
+h2 { margin:0 0 14px; font-size:20px; }
+h3 { margin:18px 0 10px; font-size:16px; }
+main { max-width:1280px; margin:0 auto; padding:24px; }
+section { margin:0 0 24px; }
+.grid { display:grid; grid-template-columns:repeat(12, 1fr); gap:16px; }
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:16px; }
+.span4 { grid-column:span 4; } .span6 { grid-column:span 6; } .span8 { grid-column:span 8; } .span12 { grid-column:span 12; }
+.metric { display:flex; justify-content:space-between; gap:16px; border-bottom:1px solid var(--line); padding:8px 0; font-size:14px; }
+.metric:last-child { border-bottom:0; }
+.muted { color:var(--muted); }
+.barrow { display:grid; grid-template-columns:130px 1fr 58px; align-items:center; gap:10px; margin:9px 0; font-size:13px; }
+.bar { height:16px; background:#edf2f7; border-radius:4px; overflow:hidden; }
+.bar span { display:block; height:100%; background:var(--blue); }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th, td { padding:9px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+th { cursor:pointer; background:#eef3f8; position:sticky; top:0; z-index:1; }
+tr.clickable:hover { background:#f1f7ff; }
+.pill { display:inline-block; border-radius:999px; padding:2px 8px; font-size:12px; background:#eaf3ee; color:var(--good); }
+.watch { background:#fff4da; color:var(--warn); }
+.scroll { max-height:520px; overflow:auto; border:1px solid var(--line); border-radius:8px; }
+.sector-block { margin-top:14px; }
+#modal { position:fixed; inset:0; background:rgba(15,36,56,.45); display:none; align-items:center; justify-content:center; padding:24px; }
+#modal.open { display:flex; }
+#modalContent { background:white; max-width:900px; max-height:82vh; overflow:auto; border-radius:8px; padding:18px; box-shadow:0 20px 60px rgba(0,0,0,.24); }
+button { border:1px solid var(--line); background:white; border-radius:6px; padding:8px 10px; cursor:pointer; }
+pre { white-space:pre-wrap; font-size:12px; line-height:1.45; background:#f7fafc; border:1px solid var(--line); border-radius:6px; padding:12px; }
+.pie { width:100%; min-height:260px; }
+@media (max-width: 900px) { .span4,.span6,.span8,.span12 { grid-column:span 12; } main { padding:14px; } header { padding:18px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>VN Stock Pipeline L0-L7</h1>
+  <div class="muted">Standalone report | generated after L7 | no L8-L10</div>
+</header>
+<main>
+  <section class="grid">
+    <div class="panel span4">
+      <h2>Macro Summary</h2>
+      <div id="macro"></div>
+    </div>
+    <div class="panel span8">
+      <h2>Funnel</h2>
+      <div id="funnel"></div>
+    </div>
+  </section>
+  <section class="grid">
+    <div class="panel span6">
+      <h2>Top-10 Filter Reasons</h2>
+      <div id="reasons"></div>
+    </div>
+    <div class="panel span6">
+      <h2>Sector Breakdown</h2>
+      <div id="sector"></div>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Shortlist</h2>
+    <div class="scroll"><table id="shortlistTable"></table></div>
+  </section>
+  <section class="panel">
+    <h2>Watchlist</h2>
+    <div class="scroll"><table id="watchlistTable"></table></div>
+  </section>
+  <section class="panel">
+    <h2>Sector Breakdown</h2>
+    <div id="sectorGroupTables"></div>
+  </section>
+</main>
+<div id="modal"><div id="modalContent"><button onclick="closeModal()">Close</button><div id="modalBody"></div></div></div>
+<script>
+const DATA = {"macro": {"usd_vnd": null, "usd_vnd_change_yoy": null, "sbv_rate": null, "cpi_yoy": null, "credit_growth_ytd": null, "fdi_6m": null, "fed_rate": null, "source": "vietstock/cafef best-effort with neutral fallback", "fetched_at": "2026-05-27T03:53:10.602617", "notes": [], "macro_score": {"A": 1, "B": 0, "C": 0, "D": 0, "UNKNOWN": 0}}, "funnel": [{"label": "Universe", "count": 1743}, {"label": "After L2", "count": 1743}, {"label": "After L3", "count": 1743}, {"label": "After L4", "count": 65}, {"label": "After L5", "count": 48}, {"label": "After L6", "count": 4}, {"label": "After L7", "count": 3}, {"label": "Shortlist", "count": 2}], "topReasons": [["L_ILLIQUID", 633], ["L4_HEALTH", 597], ["L_NO_PRICE_DATA", 377], ["L_PRICE_ERROR", 71], ["L6_VALUATION", 44], ["L5_QUALITY", 17], ["L7_RSI", 1]], "sectorRows": [{"sector": "Công nghiệp / Xây dựng và Vật liệu / Xây dựng và Vật liệu / Xây dựng", "total": 237, "pass": 0, "pass_rate": 0.0}, {"sector": "Tài chính / Bất động sản / Bất động sản / Bất động sản", "total": 128, "pass": 0, "pass_rate": 0.0}, {"sector": "Công nghiệp / Xây dựng và Vật liệu / Xây dựng và Vật liệu / Vật liệu xây dựng & Nội thất", "total": 121, "pass": 0, "pass_rate": 0.0}, {"sector": "Tiện ích Cộng đồng / Điện, nước & xăng dầu khí đốt / Nước & Khí đốt / Nước", "total": 68, "pass": 0, "pass_rate": 0.0}, {"sector": "Hàng Tiêu dùng / Thực phẩm và đồ uống / Sản xuất thực phẩm / Nuôi trồng nông & hải sản", "total": 61, "pass": 2, "pass_rate": 3.28}, {"sector": "Công nghiệp / Hàng & Dịch vụ Công nghiệp / Vận tải / Kho bãi, hậu cần và bảo dưỡng", "total": 60, "pass": 0, "pass_rate": 0.0}, {"sector": "Hàng Tiêu dùng / Thực phẩm và đồ uống / Sản xuất thực phẩm / Thực phẩm", "total": 57, "pass": 1, "pass_rate": 1.75}, {"sector": "Tiện ích Cộng đồng / Điện, nước & xăng dầu khí đốt / Sản xuất & Phân phối Điện / Sản xuất & Phân phối Điện", "total": 54, "pass": 0, "pass_rate": 0.0}, {"sector": "Hàng Tiêu dùng / Hàng cá nhân & Gia dụng / Hàng cá nhân / Hàng May mặc", "total": 51, "pass": 0, "pass_rate": 0.0}, {"sector": "Dược phẩm và Y tế / Y tế / Dược phẩm / Dược phẩm", "total": 50, "pass": 0, "pass_rate": 0.0}, {"sector": "Nguyên vật liệu / Tài nguyên Cơ bản / Kim loại / Thép và sản phẩm thép", "total": 45, "pass": 0, "pass_rate": 0.0}, {"sector": "Tài chính / Dịch vụ tài chính / Dịch vụ tài chính / Môi giới chứng khoán", "total": 41, "pass": 0, "pass_rate": 0.0}, {"sector": "Nguyên vật liệu / Hóa chất / Hóa chất / Sản phẩm hóa dầu, Nông dược & Hóa chất khác", "total": 38, "pass": 0, "pass_rate": 0.0}, {"sector": "Công nghiệp / Hàng & Dịch vụ Công nghiệp / Tư vấn & Hỗ trợ Kinh doanh / Chất thải & Môi trường", "total": 38, "pass": 0, "pass_rate": 0.0}, {"sector": "Nguyên vật liệu / Hóa chất / Hóa chất / Nhựa, cao su & sợi", "total": 37, "pass": 0, "pass_rate": 0.0}, {"sector": "Dịch vụ Tiêu dùng / Truyền thông / Truyền thông / Sách, ấn bản & sản phẩm văn hóa", "total": 34, "pass": 0, "pass_rate": 0.0}, {"sector": "Tiện ích Cộng đồng / Điện, nước & xăng dầu khí đốt / Nước & Khí đốt / Phân phối xăng dầu & khí đốt", "total": 34, "pass": 0, "pass_rate": 0.0}, {"sector": "Công nghiệp / Hàng & Dịch vụ Công nghiệp / Công nghiệp nặng / Máy công nghiệp", "total": 33, "pass": 0, "pass_rate": 0.0}, {"sector": "Nguyên vật liệu / Tài nguyên Cơ bản / Khai khoáng / Khai khoáng", "total": 31, "pass": 0, "pass_rate": 0.0}, {"sector": "Công nghiệp / Hàng & Dịch vụ Công nghiệp / Hàng công nghiệp / Containers & Đóng gói", "total": 30, "pass": 0, "pass_rate": 0.0}], "sectorGroupTables": {"A": [{"rank": 1, "ticker": "BIG", "company_name": "Công ty Cổ phần Đầu tư BIG Group Holdings", "price": 6.4, "fair_value": 9.1318, "mos": 0.2992, "health_score": 6.2, "quality_score": 7.0, "composite_score": 3.56}, {"rank": 2, "ticker": "AAM", "company_name": "Công ty Cổ Phần Thủy Sản MeKong", "price": 6.55, "fair_value": 8.7606, "mos": 0.2523, "health_score": 6.2, "quality_score": 7.0, "composite_score": 2.88}, {"rank": 3, "ticker": "HSL", "company_name": "Công ty Cổ phần Đầu tư Phát triển Thực phẩm Hồng Hà", "price": 4.73, "fair_value": 5.6037, "mos": 0.1559, "health_score": 6.2, "quality_score": 7.0, "composite_score": 1.39}], "B": [], "C": [], "D": [], "UNKNOWN": []}, "shortlist": [{"rank": 1, "sector_rank": 1, "tier": "SHORTLIST", "ticker": "BIG", "exchange": "UPCoM", "company_name": "Công ty Cổ phần Đầu tư BIG Group Holdings", "sector": "Hàng Tiêu dùng / Thực phẩm và đồ uống / Sản xuất thực phẩm / Nuôi trồng nông & hải sản", "group": "A", "sector_group": "A", "profile": "Defensive", "price": 6.4, "fair_value": 9.1318, "mos": 0.2992, "health_score": 6.2, "quality_score": 7.0, "rr": 5.3355, "rsi_14": null, "composite_score": 3.56, "reason_code": "", "layer_failed": "", "note": ""}, {"rank": 2, "sector_rank": 2, "tier": "SHORTLIST", "ticker": "AAM", "exchange": "HOSE", "company_name": "Công ty Cổ Phần Thủy Sản MeKong", "sector": "Hàng Tiêu dùng / Thực phẩm và đồ uống / Sản xuất thực phẩm / Nuôi trồng nông & hải sản", "group": "A", "sector_group": "A", "profile": "Defensive", "price": 6.55, "fair_value": 8.7606, "mos": 0.2523, "health_score": 6.2, "quality_score": 7.0, "rr": 4.2187, "rsi_14": 42.8, "composite_score": 2.88, "reason_code": "", "layer_failed": "", "note": ""}], "watchlist": [{"rank": 1, "sector_rank": 3, "tier": "WATCHLIST", "ticker": "HSL", "exchange": "HOSE", "company_name": "Công ty Cổ phần Đầu tư Phát triển Thực phẩm Hồng Hà", "sector": "Hàng Tiêu dùng / Thực phẩm và đồ uống / Sản xuất thực phẩm / Thực phẩm", "group": "A", "sector_group": "A", "profile": "Defensive", "price": 4.73, "fair_value": 5.6037, "mos": 0.1559, "health_score": 6.2, "quality_score": 7.0, "rr": 2.3089, "rsi_14": 34.38, "composite_score": 1.39, "reason_code": "", "layer_failed": "", "note": ""}], "records": {"BIG": {"ticker": "BIG", "exchange": "UPCoM", "exchange_type": 9, "price": 6.4, "last_trade_date": "", "company_name": "Công ty Cổ phần Đầu tư BIG Group Holdings", "active": true, "reason_code": "", "layer_failed": "", "layers": {"L1": {"ticker": "BIG", "company_name": "Công ty Cổ phần Đầu tư BIG Group Holdings", "exchange": "UPCoM", "cafef_slug": "", "vietstock_url": "", "sector_text": "Hàng Tiêu dùng / Thực phẩm và đồ uống / Sản xuất thực phẩm / Nuôi trồng nông & hải sản", "sector_path": ["Hàng Tiêu dùng", "Thực phẩm và đồ uống", "Sản xuất thực phẩm", "Nuôi trồng nông & hải sản"], "source": "vnstock_symbols_by_industries_v1", "fetched_at": "2026-05-27T09:27:46.680034", "_cache_saved_at": "2026-05-27T09:27:46.680885", "group": "A", "profile": "Defensive"}, "L2": {"schema_version": 2, "audit_penalty": -1, "documents": [], "flags": ["PDF_NOT_FOUND"], "not_found": true, "parse_results": [], "_cache_saved_at": "2026-05-27T09:32:27.929496"}, "L3": {"skipped": true, "checks": ["Group A skip"], "_cache_saved_at": "2026-05-27T09:34:51.494518"}, "L4": {"indicators": {"raw": [{"Text": "EPS cơ bản * <span>(nghìn đồng)<\/span>", "Code": "EPScoBan", "Value": "0.18", "Number": 1}, {"Text": "EPS pha loãng <span>(nghìn đồng)<\/span>", "Code": "EPSphaLoang", "Value": "0.18", "Number": 2}, {"Text": "P/E", "Code": "P/E", "Value": "36.40", "Number": 3}, {"Text": "Giá trị sổ sách/ cp <span>(nghìn đồng)<\/span>", "Code": "GiaTriSoSach", "Value": "20.59", "Number": 4}, {"Text": "P/B", "Code": "Beta", "Value": "0.63", "Number": 5}, {"Text": "Vốn hóa thị trường  <span>(tỷ đồng)<\/span>", "Code": "VonHoaThiTruong", "Value": "198.88", "Number": 6}, {"Text": "KLGD khớp lệnh TB 10 phiên", "Code": "KhopLenh10Phien", "Value": "447,950", "Number": 7}, {"Text": "KLCP đang niêm yết", "Code": "KlcpNY", "Value": "31,074,219", "Number": 8}, {"Text": "KLCP lưu hành", "Code": "KlcpLuuHanh", "Value": "31,074,219", "Number": 9}, {"Text": null, "Code": "ThoiGian", "Value": "Số liệu EPS tính tới Quý III năm 2025", "Number": 10}], "eps": 0.18, "pe": 36.4, "bvps": 20.59, "pb": 0.63}, "financials": {"year": 2025, "headers": ["2022", "2023", "2024", "2025"], "history": {"revenue": [], "gross_profit": [], "financial_income": [], "net_income": [], "assets": [], "equity": [], "liabilities": [], "receivables": [], "cfo": [], "capex": []}, "latest": {"revenue": null, "gross_profit": null, "financial_income": null, "net_income": null, "assets": null, "equity": null, "liabilities": null, "receivables": null, "cfo": null, "capex": null}, "raw_row_counts": {"inc": 0, "bal": 0, "cf": 0}}, "kpi_scores": {"CAGR DT 5y": 5.0, "gross_margin": 5.0, "ROE": 5.0, "FCF/NI": 5.0, "P/E sanity": 10.0}, "health_score": 6.2, "_cache_saved_at": "2026-05-27T09:49:53.846636"}, "L5": {"quality_score": 7.0, "details": {"base": 10.0, "audit_penalty": -3.0, "audit_data_unavailable": true, "related_party_proxy_penalty": 0.0, "payout_inconsistency_penalty": 0.0, "roe_peer_bonus": 0.0}}, "L6": {"price": 6.4, "fair_value": 9.1318, "mos": 0.2992, "method": "Defensive Graham", "inputs": {"eps": 0.18, "bvps": 20.59, "pb": 0.63, "pe": 36.4, "roe": 0.1, "dps": null}, "_cache_saved_at": "2026-05-27T14:15:41.806489"}, "L7": {"rsi_14": null, "stop_loss": 5.888, "rr": 5.3355, "history_points": 0, "_cache_saved_at": "2026-05-27T14:51:37.646455"}}, "rank": 1, "tier": "SHORTLIST", "sector": "Hàng Tiêu dùng / Thực phẩm và đồ uống / Sản xuất thực phẩm / Nuôi trồng nông & hải sản", "group": "A", "profile": "Defensive", "audit_penalty": -1, "indicators": {"raw": [{"Text": "EPS cơ bản * <span>(nghìn đồng)<\/span>", "Code": "EPScoBan", "Value": "0.18", "Number": 1}, {"Text": "EPS pha loãng <span>(nghìn đồng)<\/span>", "Code": "EPSphaLoang", "Value": "0.18", "Number": 2}, {"Text": "P/E", "Code": "P/E", "Value": "36.40", "Number": 3}, {"Text": "Giá trị sổ sách/ cp <span>(nghìn đồng)<\/span>", "Code": "GiaTriSoSach", "Value": "20.59", "Number": 4}, {"Text": "P/B", "Code": "Beta", "Value": "0.63", "Number": 5}, {"Text": "Vốn hóa thị trường  <span>(tỷ đồng)<\/span>", "Code": "VonHoaThiTruong", "Value": "198.88", "Number": 6}, {"Text": "KLGD khớp lệnh TB 10 phiên", "Code": "KhopLenh10Phien", "Value": "447,950", "Number": 7}, {"Text": "KLCP đang niêm yết", "Code": "KlcpNY", "Value": "31,074,219", "Number": 8}, {"Text": "KLCP lưu hành", "Code": "KlcpLuuHanh", "Value": "31,074,219", "Number": 9}, {"Text": null, "Code": "ThoiGian", "Value": "Số liệu EPS tính tới Quý III năm 2025", "Number": 10}], "eps": 0.18, "pe": 36.4, "bvps": 20.59, "pb": 0.63}, "financials": {"year": 2025, "headers": ["2022", "2023", "2024", "2025"], "history": {"revenue": [], "gross_profit": [], "financial_income": [], "net_income": [], "assets": [], "equity": [], "liabilities": [], "receivables": [], "cfo": [], "capex": []}, "latest": {"revenue": null, "gross_profit": null, "financial_income": null, "net_income": null, "assets": null, "equity": null, "liabilities": null, "receivables": null, "cfo": null, "capex": null}, "raw_row_counts": {"inc": 0, "bal": 0, "cf": 0}}, "health_score": 6.2, "quality_score": 7.0, "fair_value": 9.1318, "mos": 0.2992, "rsi_14": null, "stop_loss": 5.888, "rr": 5.3355, "sector_group": "A", "composite_score": 3.56, "sector_rank": 1}, "AAM": {"ticker": "AAM", "exchange": "HOSE", "exchange_type": 1, "price": 6.55, "last_trade_date": "", "company_name": "Công ty Cổ Phần Thủy Sản MeKong", "active": true, "reason_code": "", "layer_failed": "", "layers": {"L1": {"ticker": "AAM", "company_name": "Công ty Cổ Phần Thủy Sản MeKong", "exchange": "HOSE", "cafef_slug": "", "vietstock_url": "", "sector_text": "Hàng Tiêu dùng / Thực phẩm và đồ uống / Sản xuất thực phẩm / Nuôi trồng nông & hải sản", "sector_path": ["Hàng Tiêu dùng", "Thực phẩm và đồ uống", "Sản xuất thực phẩm", "Nuôi trồng nông & hải sản"], "source": "vnstock_symbols_by_industries_v1", "fetched_at": "2026-05-27T09:27:45.076105", "_cache_saved_at": "2026-05-27T09:27:45.076863", "group": "A", "profile": "Defensive"}, "L2": {"schema_version": 2, "audit_penalty": -1, "documents": [{"url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY 1/AAM_Baocaotaichinh_Q1_2026.pdf", "title": "BCTC quý 1 năm 2026"}], "flags": ["PDF_FETCH_FAIL:URL can't contain control characters. '/data/HOSE/2026/BCTC/VN/QUY 1/AAM_Baocaotaichinh_Q1_2026.pdf' (found at least ' ')"], "not_found": false, "parse_results": [], "_cache_saved_at": "2026-05-27T08:05:19.818209"}, "L3": {"skipped": true, "checks": ["Group A skip"], "_cache_saved_at": "2026-05-27T09:34:50.570561"}, "L4": {"indicators": {"raw": [{"Text": "EPS cơ bản * <span>(nghìn đồng)<\/span>", "Code": "EPScoBan", "Value": "0.18", "Number": 1}, {"Text": "EPS pha loãng <span>(nghìn đồng)<\/span>", "Code": "EPSphaLoang", "Value": "0.18", "Number": 2}, {"Text": "P/E", "Code": "P/E", "Value": "37.07", "Number": 3}, {"Text": "Giá trị sổ sách/ cp <span>(nghìn đồng)<\/span>", "Code": "GiaTriSoSach", "Value": "18.95", "Number": 4}, {"Text": "P/B", "Code": "Beta", "Value": "0.35", "Number": 5}, {"Text": "Vốn hóa thị trường  <span>(tỷ đồng)<\/span>", "Code": "VonHoaThiTruong", "Value": "68.46", "Number": 6}, {"Text": "KLGD khớp lệnh TB 10 phiên", "Code": "KhopLenh10Phien", "Value": "3,170", "Number": 7}, {"Text": "KLCP đang niêm yết", "Code": "KlcpNY", "Value": "12,346,411", "Number": 8}, {"Text": "KLCP lưu hành", "Code": "KlcpLuuHanh", "Value": "10,451,182", "Number": 9}, {"Text": null, "Code": "ThoiGian", "Value": "Số liệu EPS tính tới Quý IV năm 2025", "Number": 10}], "eps": 0.18, "pe": 37.07, "bvps": 18.95, "pb": 0.35}, "financials": {"year": 2025, "headers": ["2022", "2023", "2024", "2025"], "history": {"revenue": [], "gross_profit": [], "financial_income": [], "net_income": [], "assets": [], "equity": [], "liabilities": [], "receivables": [], "cfo": [], "capex": []}, "latest": {"revenue": null, "gross_profit": null, "financial_income": null, "net_income": null, "assets": null, "equity": null, "liabilities": null, "receivables": null, "cfo": null, "capex": null}, "raw_row_counts": {"inc": 0, "bal": 0, "cf": 0}}, "kpi_scores": {"CAGR DT 5y": 5.0, "gross_margin": 5.0, "ROE": 5.0, "FCF/NI": 5.0, "P/E sanity": 10.0}, "health_score": 6.2, "_cache_saved_at": "2026-05-27T09:35:42.582824"}, "L5": {"quality_score": 7.0, "details": {"base": 10.0, "audit_penalty": -3.0, "audit_data_unavailable": true, "related_party_proxy_penalty": 0.0, "payout_inconsistency_penalty": 0.0, "roe_peer_bonus": 0.0}}, "L6": {"price": 6.55, "fair_value": 8.7606, "mos": 0.2523, "method": "Defensive Graham", "inputs": {"eps": 0.18, "bvps": 18.95, "pb": 0.35, "pe": 37.07, "roe": 0.1, "dps": 2.0}, "_cache_saved_at": "2026-05-27T14:12:49.797631"}, "L7": {"rsi_14": 42.8, "stop_loss": 6.026, "rr": 4.2187, "history_points": 20, "_cache_saved_at": "2026-05-27T14:51:01.699975"}}, "rank": 2, "tier": "SHORTLIST", "sector": "Hàng Tiêu dùng / Thực phẩm và đồ uống / Sản xuất thực phẩm / Nuôi trồng nông & hải sản", "group": "A", "profile": "Defensive", "audit_penalty": -1, "indicators": {"raw": [{"Text": "EPS cơ bản * <span>(nghìn đồng)<\/span>", "Code": "EPScoBan", "Value": "0.18", "Number": 1}, {"Text": "EPS pha loãng <span>(nghìn đồng)<\/span>", "Code": "EPSphaLoang", "Value": "0.18", "Number": 2}, {"Text": "P/E", "Code": "P/E", "Value": "37.07", "Number": 3}, {"Text": "Giá trị sổ sách/ cp <span>(nghìn đồng)<\/span>", "Code": "GiaTriSoSach", "Value": "18.95", "Number": 4}, {"Text": "P/B", "Code": "Beta", "Value": "0.35", "Number": 5}, {"Text": "Vốn hóa thị trường  <span>(tỷ đồng)<\/span>", "Code": "VonHoaThiTruong", "Value": "68.46", "Number": 6}, {"Text": "KLGD khớp lệnh TB 10 phiên", "Code": "KhopLenh10Phien", "Value": "3,170", "Number": 7}, {"Text": "KLCP đang niêm yết", "Code": "KlcpNY", "Value": "12,346,411", "Number": 8}, {"Text": "KLCP lưu hành", "Code": "KlcpLuuHanh", "Value": "10,451,182", "Number": 9}, {"Text": null, "Code": "ThoiGian", "Value": "Số liệu EPS tính tới Quý IV năm 2025", "Number": 10}], "eps": 0.18, "pe": 37.07, "bvps": 18.95, "pb": 0.35}, "financials": {"year": 2025, "headers": ["2022", "2023", "2024", "2025"], "history": {"revenue": [], "gross_profit": [], "financial_income": [], "net_income": [], "assets": [], "equity": [], "liabilities": [], "receivables": [], "cfo": [], "capex": []}, "latest": {"revenue": null, "gross_profit": null, "financial_income": null, "net_income": null, "assets": null, "equity": null, "liabilities": null, "receivables": null, "cfo": null, "capex": null}, "raw_row_counts": {"inc": 0, "bal": 0, "cf": 0}}, "health_score": 6.2, "quality_score": 7.0, "fair_value": 8.7606, "mos": 0.2523, "rsi_14": 42.8, "stop_loss": 6.026, "rr": 4.2187, "sector_group": "A", "composite_score": 2.88, "sector_rank": 2}, "HSL": {"ticker": "HSL", "exchange": "HOSE", "exchange_type": 1, "price": 4.73, "last_trade_date": "", "company_name": "Công ty Cổ phần Đầu tư Phát triển Thực phẩm Hồng Hà", "active": true, "reason_code": "", "layer_failed": "", "layers": {"L1": {"ticker": "HSL", "company_name": "Công ty Cổ phần Đầu tư Phát triển Thực phẩm Hồng Hà", "exchange": "HOSE", "cafef_slug": "", "vietstock_url": "", "sector_text": "Hàng Tiêu dùng / Thực phẩm và đồ uống / Sản xuất thực phẩm / Thực phẩm", "sector_path": ["Hàng Tiêu dùng", "Thực phẩm và đồ uống", "Sản xuất thực phẩm", "Thực phẩm"], "source": "vnstock_symbols_by_industries_v1", "fetched_at": "2026-05-27T09:29:02.524340", "_cache_saved_at": "2026-05-27T09:29:02.525816", "group": "A", "profile": "Defensive"}, "L2": {"schema_version": 2, "audit_penalty": -1, "documents": [], "flags": ["PDF_NOT_FOUND"], "not_found": true, "parse_results": [], "_cache_saved_at": "2026-05-27T09:33:36.258130"}, "L3": {"skipped": true, "checks": ["Group A skip"], "_cache_saved_at": "2026-05-27T09:34:58.894626"}, "L4": {"indicators": {"raw": [{"Text": "EPS cơ bản * <span>(nghìn đồng)<\/span>", "Code": "EPScoBan", "Value": "0.12", "Number": 1}, {"Text": "EPS pha loãng <span>(nghìn đồng)<\/span>", "Code": "EPSphaLoang", "Value": "0.12", "Number": 2}, {"Text": "P/E", "Code": "P/E", "Value": "42.13", "Number": 3}, {"Text": "Giá trị sổ sách/ cp <span>(nghìn đồng)<\/span>", "Code": "GiaTriSoSach", "Value": "11.63", "Number": 4}, {"Text": "P/B", "Code": "Beta", "Value": "0.41", "Number": 5}, {"Text": "Vốn hóa thị trường  <span>(tỷ đồng)<\/span>", "Code": "VonHoaThiTruong", "Value": "187.44", "Number": 6}, {"Text": "KLGD khớp lệnh TB 10 phiên", "Code": "KhopLenh10Phien", "Value": "164,020", "Number": 7}, {"Text": "KLCP đang niêm yết", "Code": "KlcpNY", "Value": "38,567,363", "Number": 8}, {"Text": "KLCP lưu hành", "Code": "KlcpLuuHanh", "Value": "38,567,363", "Number": 9}, {"Text": null, "Code": "ThoiGian", "Value": "Số liệu EPS tính tới Quý I năm 2026", "Number": 10}], "eps": 0.12, "pe": 42.13, "bvps": 11.63, "pb": 0.41}, "financials": {"year": 2025, "headers": ["2022", "2023", "2024", "2025"], "history": {"revenue": [], "gross_profit": [], "financial_income": [], "net_income": [], "assets": [], "equity": [], "liabilities": [], "receivables": [], "cfo": [], "capex": []}, "latest": {"revenue": null, "gross_profit": null, "financial_income": null, "net_income": null, "assets": null, "equity": null, "liabilities": null, "receivables": null, "cfo": null, "capex": null}, "raw_row_counts": {"inc": 0, "bal": 0, "cf": 0}}, "kpi_scores": {"CAGR DT 5y": 5.0, "gross_margin": 5.0, "ROE": 5.0, "FCF/NI": 5.0, "P/E sanity": 10.0}, "health_score": 6.2, "_cache_saved_at": "2026-05-27T11:02:38.808397"}, "L5": {"quality_score": 7.0, "details": {"base": 10.0, "audit_penalty": -3.0, "audit_data_unavailable": true, "related_party_proxy_penalty": 0.0, "payout_inconsistency_penalty": 0.0, "roe_peer_bonus": 0.0}}, "L6": {"price": 4.73, "fair_value": 5.6037, "mos": 0.1559, "method": "Defensive Graham", "inputs": {"eps": 0.12, "bvps": 11.63, "pb": 0.41, "pe": 42.13, "roe": 0.1, "dps": 0.6}, "_cache_saved_at": "2026-05-27T14:32:30.095541"}, "L7": {"rsi_14": 34.38, "stop_loss": 4.3516, "rr": 2.3089, "history_points": 20, "_cache_saved_at": "2026-05-27T14:55:29.587999"}}, "rank": 1, "tier": "WATCHLIST", "sector": "Hàng Tiêu dùng / Thực phẩm và đồ uống / Sản xuất thực phẩm / Thực phẩm", "group": "A", "profile": "Defensive", "audit_penalty": -1, "indicators": {"raw": [{"Text": "EPS cơ bản * <span>(nghìn đồng)<\/span>", "Code": "EPScoBan", "Value": "0.12", "Number": 1}, {"Text": "EPS pha loãng <span>(nghìn đồng)<\/span>", "Code": "EPSphaLoang", "Value": "0.12", "Number": 2}, {"Text": "P/E", "Code": "P/E", "Value": "42.13", "Number": 3}, {"Text": "Giá trị sổ sách/ cp <span>(nghìn đồng)<\/span>", "Code": "GiaTriSoSach", "Value": "11.63", "Number": 4}, {"Text": "P/B", "Code": "Beta", "Value": "0.41", "Number": 5}, {"Text": "Vốn hóa thị trường  <span>(tỷ đồng)<\/span>", "Code": "VonHoaThiTruong", "Value": "187.44", "Number": 6}, {"Text": "KLGD khớp lệnh TB 10 phiên", "Code": "KhopLenh10Phien", "Value": "164,020", "Number": 7}, {"Text": "KLCP đang niêm yết", "Code": "KlcpNY", "Value": "38,567,363", "Number": 8}, {"Text": "KLCP lưu hành", "Code": "KlcpLuuHanh", "Value": "38,567,363", "Number": 9}, {"Text": null, "Code": "ThoiGian", "Value": "Số liệu EPS tính tới Quý I năm 2026", "Number": 10}], "eps": 0.12, "pe": 42.13, "bvps": 11.63, "pb": 0.41}, "financials": {"year": 2025, "headers": ["2022", "2023", "2024", "2025"], "history": {"revenue": [], "gross_profit": [], "financial_income": [], "net_income": [], "assets": [], "equity": [], "liabilities": [], "receivables": [], "cfo": [], "capex": []}, "latest": {"revenue": null, "gross_profit": null, "financial_income": null, "net_income": null, "assets": null, "equity": null, "liabilities": null, "receivables": null, "cfo": null, "capex": null}, "raw_row_counts": {"inc": 0, "bal": 0, "cf": 0}}, "health_score": 6.2, "quality_score": 7.0, "fair_value": 5.6037, "mos": 0.1559, "rsi_14": 34.38, "stop_loss": 4.3516, "rr": 2.3089, "sector_group": "A", "composite_score": 1.39, "sector_rank": 3}}};
+const cols = ["rank","ticker","exchange","sector","price","fair_value","mos","health_score","quality_score","rr","rsi_14","composite_score"];
+const sectorCols = ["rank","ticker","company_name","price","fair_value","mos","health_score","quality_score","composite_score"];
+function fmt(v, key) {
+  if (v === null || v === undefined) return "";
+  if (key === "mos") return (Number(v)*100).toFixed(1)+"%";
+  if (typeof v === "number") return Number.isInteger(v) ? v : v.toFixed(2);
+  return String(v);
+}
+function renderMacro() {
+  const el = document.getElementById("macro");
+  const m = DATA.macro || {};
+  const rows = ["usd_vnd","sbv_rate","cpi_yoy","credit_growth_ytd","fdi_6m","fed_rate","source"];
+  el.innerHTML = rows.map(k => `<div class="metric"><span>${k}</span><strong>${fmt(m[k])}</strong></div>`).join("") +
+    `<div class="metric"><span>macro_score</span><strong>${JSON.stringify(m.macro_score || {})}</strong></div>`;
+}
+function barChart(id, rows, labelFn, valueFn) {
+  const max = Math.max(1, ...rows.map(valueFn));
+  document.getElementById(id).innerHTML = rows.map(r => {
+    const v = valueFn(r); const w = Math.max(2, v/max*100);
+    return `<div class="barrow"><div title="${labelFn(r)}">${labelFn(r)}</div><div class="bar"><span style="width:${w}%"></span></div><strong>${v}</strong></div>`;
+  }).join("");
+}
+function renderTables() {
+  makeTable("shortlistTable", DATA.shortlist, "SHORTLIST");
+  makeTable("watchlistTable", DATA.watchlist, "WATCHLIST");
+}
+function makeTable(id, rows, tier, tableCols = cols) {
+  const table = document.getElementById(id);
+  const header = `<thead><tr>${tableCols.map(c=>`<th onclick="sortTable('${id}','${c}')">${c}</th>`).join("")}</tr></thead>`;
+  const body = `<tbody>${renderRows(rows, tableCols)}</tbody>`;
+  table.dataset.rows = JSON.stringify(rows);
+  table.dataset.cols = JSON.stringify(tableCols);
+  table.innerHTML = header + body;
+}
+function renderRows(rows, tableCols) {
+  return rows.map(r => `<tr class="clickable" onclick="openModal('${r.ticker}')">${tableCols.map(c=>`<td>${fmt(r[c], c)}</td>`).join("")}</tr>`).join("");
+}
+function sortTable(id, key) {
+  const table = document.getElementById(id);
+  const rows = JSON.parse(table.dataset.rows || "[]");
+  const tableCols = JSON.parse(table.dataset.cols || JSON.stringify(cols));
+  const asc = table.dataset.sortKey === key && table.dataset.sortDir !== "asc";
+  rows.sort((a,b) => {
+    const av = a[key], bv = b[key];
+    if (typeof av === "number" && typeof bv === "number") return asc ? av-bv : bv-av;
+    return asc ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+  });
+  table.dataset.sortKey = key; table.dataset.sortDir = asc ? "asc" : "desc";
+  table.dataset.rows = JSON.stringify(rows);
+  table.querySelector("tbody").innerHTML = renderRows(rows, tableCols);
+}
+function renderSectorGroupTables() {
+  const groups = ["A","B","C","D","UNKNOWN"];
+  const tables = DATA.sectorGroupTables || {};
+  const el = document.getElementById("sectorGroupTables");
+  el.innerHTML = groups.map(group => {
+    const note = group === "UNKNOWN" ? " - sector unverified" : "";
+    return `<div class="sector-block"><h3>${group}${note}</h3><div class="scroll"><table id="sectorTable_${group}"></table></div></div>`;
+  }).join("");
+  groups.forEach(group => makeTable(`sectorTable_${group}`, tables[group] || [], "SECTOR", sectorCols));
+}
+function renderSector() {
+  const rows = DATA.sectorRows || [];
+  const total = rows.reduce((s,r)=>s+r.pass,0) || 1;
+  let acc = 0;
+  const colors = ["#2864a6","#138a5b","#b7791f","#bd3b3b","#5d5fef","#15808a","#8a5a20","#5b708a"];
+  const stops = rows.slice(0,8).map((r,i) => {
+    const start = acc/total*100; acc += r.pass; const end = acc/total*100;
+    return `${colors[i%colors.length]} ${start}% ${end}%`;
+  }).join(",");
+  document.getElementById("sector").innerHTML = `<div class="pie" style="background:conic-gradient(${stops || '#d9e0ea 0 100%'}); border-radius:50%; max-width:260px; margin:0 auto 12px;"></div>` +
+    rows.slice(0,10).map((r,i)=>`<div class="metric"><span>${r.sector}</span><strong>${r.pass}/${r.total} (${r.pass_rate}%)</strong></div>`).join("");
+}
+function openModal(ticker) {
+  const rec = DATA.records[ticker];
+  document.getElementById("modalBody").innerHTML = `<h2>${ticker} · ${rec.company_name || ""}</h2><pre>${escapeHtml(JSON.stringify(rec.layers || {}, null, 2))}</pre>`;
+  document.getElementById("modal").classList.add("open");
+}
+function closeModal() { document.getElementById("modal").classList.remove("open"); }
+function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+renderMacro();
+barChart("funnel", DATA.funnel || [], r=>r.label, r=>r.count);
+barChart("reasons", DATA.topReasons || [], r=>r[0], r=>r[1]);
+renderSector();
+renderTables();
+renderSectorGroupTables();
+</script>
+</body>
+</html>
