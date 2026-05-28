@@ -1,0 +1,9 @@
+# L2 audit PDF/OCR support. Install only inside ./vn-pipeline/.venv.
+vnstock>=3
+pandas>=2
+plotly>=5
+pdfplumber>=0.11
+pytesseract>=0.3
+Pillow>=10
+PyMuPDF>=1.24
+pdf2image>=1.17
